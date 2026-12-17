@@ -40,7 +40,7 @@ from PySide6.QtWidgets import (
 
 from .model import ProjectModel, new_id
 from .richtext_support import clipboard_image_html
-from .image_scaling import ImageScalableTextItem
+from .image_scaling import ImageResizeHandle, ImageScalableTextItem
 
 
 SELECTION_COLOR = QColor("#2563eb")
@@ -754,6 +754,9 @@ class DrawingController:
         return drawing_id
 
     def _new_text(self, pos: QPointF) -> None:
+        # Abschließen kann die Szene neu aufbauen und neue Objekte löschen.
+        if self.scene.editing_item is not None:
+            self.scene.editing_item.finish_edit()
         self.scene.push_undo()
         drawing_id = new_id("drawing")
         _drawings(self.model)[drawing_id] = {
@@ -783,7 +786,7 @@ class DrawingController:
         views = self.scene.views()
         transform = views[0].transform() if views else None
         clicked = self.scene.itemAt(event.scenePos(), transform)
-        return isinstance(clicked, DrawingHandle)
+        return isinstance(clicked, (DrawingHandle, ImageResizeHandle))
 
     def mouse_press(self, event) -> bool:
         if event.button() != Qt.LeftButton:

@@ -382,4 +382,3 @@ class ImageResizeHandle(QGraphicsRectItem):
         self._image_position = -1
         self.editor._update_image_hover()
         event.accept()
-
